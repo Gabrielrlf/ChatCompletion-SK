@@ -1,11 +1,12 @@
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
-using SemanticKernel.Plugins;
+using SemanticKernel.Domain.Abstractions;
+using SemanticKernel.Infrastructure.Plugins;
 
-namespace SemanticKernel;
+namespace SemanticKernel.Infrastructure.SemanticKernel;
 
-public static class KernelFactory
+internal static class KernelFactory
 {
     private static readonly Uri GroqEndpoint = new("https://api.groq.com/openai/v1");
 
@@ -13,11 +14,13 @@ public static class KernelFactory
         """
         Você é um assistente que responde perguntas do usuário.
         Use as funções disponíveis sempre que a pergunta envolver clima, horário, cálculos ou produtos.
+        Contexto RAG adicional pode ser fornecido junto com a pergunta ou dentro das respostas das funções.
+        Use esse contexto para enriquecer suas respostas quando for relevante.
         Responda em português de forma clara e objetiva.
         Se nenhuma função for necessária, responda diretamente.
         """;
 
-    public static Kernel Create(string apiKey, string modelId = "llama-3.3-70b-versatile")
+    public static Kernel Create(string apiKey, IPluginRagService rag, string modelId)
     {
         var builder = Kernel.CreateBuilder();
 
@@ -27,10 +30,10 @@ public static class KernelFactory
 
         var kernel = builder.Build();
 
-        kernel.ImportPluginFromObject(new WeatherPlugin(), "Weather");
-        kernel.ImportPluginFromObject(new TimePlugin(), "Time");
-        kernel.ImportPluginFromObject(new CalculatorPlugin(), "Calculator");
-        kernel.ImportPluginFromObject(new ProductPlugin(), "Products");
+        kernel.ImportPluginFromObject(new WeatherPlugin(rag), "Weather");
+        kernel.ImportPluginFromObject(new TimePlugin(rag), "Time");
+        kernel.ImportPluginFromObject(new CalculatorPlugin(rag), "Calculator");
+        kernel.ImportPluginFromObject(new ProductPlugin(rag), "Products");
 
         return kernel;
     }

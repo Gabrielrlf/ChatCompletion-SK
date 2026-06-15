@@ -1,0 +1,25 @@
+@SemanticKernel.Api_HostAddress = http://localhost:5130
+
+GET {{SemanticKernel.Api_HostAddress}}/api/chat/info
+Accept: application/json
+
+###
+
+POST {{SemanticKernel.Api_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-session-1",
+  "message": "Qual o tempo em São Paulo?"
+}
+
+###
+
+POST {{SemanticKernel.Api_HostAddress}}/api/chat/reset
+Content-Type: application/json
+
+{
+  "sessionId": "test-session-1"
+}
+
+###

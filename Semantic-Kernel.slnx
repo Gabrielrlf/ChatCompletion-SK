@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="SemanticKernel.Domain/SemanticKernel.Domain.csproj" />
+  <Project Path="SemanticKernel.Application/SemanticKernel.Application.csproj" />
+  <Project Path="SemanticKernel.Infrastructure/SemanticKernel.Infrastructure.csproj" />
+  <Project Path="SemanticKernel.Api/SemanticKernel.Api.csproj" />
   <Project Path="SemanticKernel.Console/SemanticKernel.Console.csproj" />
-  <Project Path="SemanticKernel/SemanticKernel.csproj" />
 </Solution>

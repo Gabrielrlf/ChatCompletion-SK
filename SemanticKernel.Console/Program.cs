@@ -1,10 +1,21 @@
-using Microsoft.SemanticKernel;
-using Microsoft.SemanticKernel.ChatCompletion;
-using SK = SemanticKernel.KernelFactory;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using SemanticKernel.Application;
+using SemanticKernel.Application.Chat;
+using SemanticKernel.Infrastructure;
 
 const string exitCommand = "sair";
 
-Console.WriteLine("=== Semantic Kernel + Groq - Function Calling ===");
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSemanticKernelApplication();
+builder.Services.AddSemanticKernelInfrastructure(builder.Configuration);
+
+using var host = builder.Build();
+await host.StartAsync();
+
+var chatService = host.Services.GetRequiredService<ChatApplicationService>();
+
+Console.WriteLine("=== Semantic Kernel + Groq - Function Calling + RAG ===");
 Console.WriteLine();
 Console.WriteLine("Funções disponíveis para teste:");
 Console.WriteLine("  • Clima     → \"Qual o tempo em São Paulo?\"");
@@ -12,30 +23,9 @@ Console.WriteLine("  • Horário   → \"Que horas são em Tokyo?\"");
 Console.WriteLine("  • Cálculo   → \"Quanto é 150 dividido por 3?\"");
 Console.WriteLine("  • Produtos  → \"Qual o preço do Mouse Wireless?\" / \"Liste os produtos\"");
 Console.WriteLine();
+Console.WriteLine($"Provider: {chatService.ProviderName} | Modelo: {chatService.ModelId}");
 Console.WriteLine($"Digite '{exitCommand}' para encerrar.");
 Console.WriteLine();
-
-var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY");
-if (string.IsNullOrWhiteSpace(apiKey))
-{
-    Console.Write("Informe sua Groq API Key: ");
-    apiKey = Console.ReadLine();
-}
-
-if (string.IsNullOrWhiteSpace(apiKey))
-{
-    Console.WriteLine("API Key não informada. Encerrando.");
-    return;
-}
-
-var modelId = Environment.GetEnvironmentVariable("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
-Console.WriteLine($"Provider: Groq | Modelo: {modelId}");
-Console.WriteLine();
-
-var kernel = SK.Create(apiKey, modelId);
-var chatHistory = SK.CreateChatHistory();
-var executionSettings = SK.CreateExecutionSettings();
-var chatCompletion = kernel.GetRequiredService<IChatCompletionService>();
 
 while (true)
 {
@@ -53,19 +43,11 @@ while (true)
         break;
     }
 
-    chatHistory.AddUserMessage(input);
-
     try
     {
-        var response = await chatCompletion.GetChatMessageContentAsync(
-            chatHistory,
-            executionSettings,
-            kernel);
-
-        chatHistory.Add(response);
-
+        var reply = await chatService.SendMessageAsync("console-session", input);
         Console.WriteLine();
-        Console.WriteLine($"Assistente: {response.Content}");
+        Console.WriteLine($"Assistente: {reply}");
         Console.WriteLine();
     }
     catch (Exception ex)
@@ -75,3 +57,5 @@ while (true)
         Console.WriteLine();
     }
 }
+
+await host.StopAsync();

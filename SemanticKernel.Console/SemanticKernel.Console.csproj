@@ -1,11 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\SemanticKernel\SemanticKernel.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.77.0" />
+    <ProjectReference Include="..\SemanticKernel.Application\SemanticKernel.Application.csproj" />
+    <ProjectReference Include="..\SemanticKernel.Infrastructure\SemanticKernel.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
